@@ -1,0 +1,37 @@
+// bot.js — Telegram bot for BotEarn24 (Netlify version)
+
+// Import dependencies
+const TelegramBot = require('node-telegram-bot-api');
+const express = require('express');
+
+// === CONFIGURATION ===
+const BOT_TOKEN = '8415918377:AAFRrMzUVNVnkrtBOPQ0FyshEUl-PFw4638';  // your bot token
+const WEB_APP_URL = 'https://courageous-treacle-ecc0eb.netlify.app'; // your Netlify site link
+
+// === BOT SETUP ===
+const bot = new TelegramBot(BOT_TOKEN, { polling: true });
+const app = express();
+
+// Handle the /start command
+bot.onText(/\/start/, (msg) => {
+  const chatId = msg.chat.id;
+  const name = msg.from.first_name || '';
+  const username = msg.from.username || ('tg' + msg.from.id);
+
+  const webUrl = `${WEB_APP_URL}?name=${encodeURIComponent(name)}&username=${encodeURIComponent(username)}&id=${msg.from.id}`;
+
+  const message = `👋 Welcome, ${name}! Click below to open the Earn App.`;
+
+  bot.sendMessage(chatId, message, {
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: '💰 Open Earn App', web_app: { url: webUrl } }]
+      ]
+    }
+  }).catch(console.error);
+});
+
+// Express web server (Render/Host ping)
+app.get('/', (req, res) => res.send('🤖 BotEarn24 Bot is running successfully.'));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`✅ BotEarn24 bot server listening on port ${PORT}`));
